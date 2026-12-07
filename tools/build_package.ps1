@@ -4,7 +4,11 @@ param(
 $ErrorActionPreference = 'Stop'
 $workspace_path = Split-Path -Parent $PSScriptRoot
 $artifacts_path = Join-Path $workspace_path 'artifacts'
-$package_root = 'Linked-Motor-Sync-1.0.0'
+$manifest_path = Join-Path $workspace_path 'packaging/manifest.xml'
+$manifest = [xml](Get-Content -LiteralPath $manifest_path -Raw)
+$release_version = [string]$manifest.DistributionPackage.DisplayVersion
+if ($release_version -notmatch '^\d+\.\d+\.\d+$') { throw 'Invalid package version.' }
+$package_root = "Linked-Motor-Sync-$release_version"
 $package_path = Join-Path $artifacts_path ($package_root + '.rspak')
 $compiler_path = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
 $validator_path = Join-Path $artifacts_path 'validate_package.exe'

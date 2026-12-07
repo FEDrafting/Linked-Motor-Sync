@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <DistributionPackage>
   <Title>Linked Motor Sync</Title>
-  <DisplayVersion>1.0.0</DisplayVersion>
+  <DisplayVersion>1.0.1</DisplayVersion>
   <Creator>Linked Motor Sync</Creator>
   <Description>Linked motor position synchronization for RobotStudio 2025.5 virtual controllers.</Description>
   <SideBySide>false</SideBySide>

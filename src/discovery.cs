@@ -94,6 +94,7 @@ namespace LinkedMotorSync
             {
                 throw new NotSupportedException("Motion configuration exceeds 128 joints.");
             }
+            slot.joint_definitions = joints;
             for (int index = 0; index < joints.Length; index++)
             {
                 joint_names[index] = joints[index].Name;
@@ -124,16 +125,12 @@ namespace LinkedMotorSync
             Invariant.require(slot.controller.IsVirtual, "Discovery only on virtual controllers.");
             Invariant.require(master != null, "Master configuration exists.");
             Invariant.require(follower != null, "Follower configuration exists.");
-            int master_axis = Convert.ToInt32(master.GetAttribute("logical_axis"),
-                CultureInfo.InvariantCulture);
-            int follower_axis = Convert.ToInt32(follower.GetAttribute("logical_axis"),
-                CultureInfo.InvariantCulture);
             Mechanism master_mechanism;
             Mechanism follower_mechanism;
             int master_index;
             int follower_index;
-            resolve_axis(slot, master_axis, out master_mechanism, out master_index);
-            resolve_axis(slot, follower_axis, out follower_mechanism, out follower_index);
+            resolve_axis(slot, master, out master_mechanism, out master_index);
+            resolve_axis(slot, follower, out follower_mechanism, out follower_index);
             if (master_mechanism != follower_mechanism)
             {
                 throw new NotSupportedException("Cross-mechanism links are unsupported.");
@@ -201,11 +198,13 @@ namespace LinkedMotorSync
             return binding;
         }
 
-        private void resolve_axis(ControllerSlot slot, int logical_axis,
+        private void resolve_axis(ControllerSlot slot, Instance joint,
             out Mechanism mechanism, out int joint_index)
         {
             Invariant.require(slot.station_controller != null, "Station mapping exists.");
             Invariant.require(slot.controller.IsVirtual, "Virtual controller mapping.");
+            int logical_axis = Convert.ToInt32(joint.GetAttribute("logical_axis"),
+                CultureInfo.InvariantCulture);
             if (logical_axis < 1) throw new NotSupportedException("Invalid logical axis.");
             mechanism = null;
             joint_index = -1;
@@ -226,18 +225,53 @@ namespace LinkedMotorSync
                 {
                     if (logical[axis] != logical_axis) continue;
                     int active_index = active_joint_index(unit.Mechanism, mapping[axis]);
-                    if (mechanism != null)
-                    {
-                        if (mechanism != unit.Mechanism) throw new NotSupportedException(
-                            "Ambiguous logical axis mapping.");
-                        if (joint_index != active_index) throw new NotSupportedException(
-                            "Ambiguous mechanism joint mapping.");
-                    }
-                    mechanism = unit.Mechanism;
-                    joint_index = active_index;
+                    accept_axis(unit.Mechanism, active_index, ref mechanism, ref joint_index);
                 }
             }
-            if (mechanism == null) throw new NotSupportedException("Logical axis is not mapped.");
+            if (mechanism == null)
+                resolve_locked_axis(slot, joint.Name, ref mechanism, ref joint_index);
+            if (mechanism == null) throw new NotSupportedException(
+                "Logical axis " + logical_axis + " (" + joint.Name + ") is not mapped.");
+        }
+
+        private static void resolve_locked_axis(ControllerSlot slot, string joint_name,
+            ref Mechanism mechanism, ref int joint_index)
+        {
+            Invariant.require(slot.joint_definitions != null, "Joint configuration captured.");
+            Invariant.require(slot.controller.IsVirtual, "Locked mapping on virtual controllers.");
+            RsMechanicalUnitCollection units = slot.station_controller.MechanicalUnits;
+            if (units.Count > Limits.units_max)
+                throw new NotSupportedException("Too many mappings.");
+            for (int index = 0; index < units.Count; index++)
+            {
+                RsMechanicalUnit unit = units[index];
+                if (unit.Mechanism == null) continue;
+                int[] logical = unit.GetLogicalAxis();
+                int[] mapping = unit.GetMechanismJointIndex();
+                if (logical.Length != mapping.Length) continue;
+                if (logical.Length > 6 || Array.IndexOf(logical, -1) < 0) continue;
+                int axis = slot.axes.locked_index(slot.controller, slot.joint_definitions,
+                    unit.Name, logical, joint_name);
+                if (axis < 0) continue;
+                int active = active_joint_index(unit.Mechanism, mapping[axis]);
+                accept_axis(unit.Mechanism, active, ref mechanism, ref joint_index);
+            }
+        }
+
+        private static void accept_axis(Mechanism candidate, int candidate_index,
+            ref Mechanism mechanism, ref int joint_index)
+        {
+            Invariant.require(candidate != null, "Candidate mapping has a mechanism.");
+            Invariant.require(candidate_index >= 0, "Candidate mapping has an active joint.");
+            if (mechanism != null)
+            {
+                if (mechanism != candidate) throw new NotSupportedException(
+                    "Ambiguous logical axis mapping.");
+                if (joint_index != candidate_index) throw new NotSupportedException(
+                    "Ambiguous mechanism joint mapping.");
+            }
+            mechanism = candidate;
+            joint_index = candidate_index;
         }
 
         internal static int active_joint_index(Mechanism mechanism, int raw_index)
@@ -412,6 +446,8 @@ namespace LinkedMotorSync
                 slot.units = null;
                 slot.station_controller = null;
                 slot.connected = false;
+                slot.axes.reset();
+                slot.joint_definitions = null;
                 slot.system_state = default(SystemState);
             }
             slot_count = 0;

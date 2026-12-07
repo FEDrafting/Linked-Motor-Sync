@@ -60,7 +60,7 @@ namespace LinkedMotorSync
             Project.ActiveProjectChanged += synchronizer.active_project_changed;
             drag_input.start();
             UIEnvironment.Exited += shutdown;
-            report("Loaded Linked Motor Sync 1.0.0 for RobotStudio 2025.5.");
+            report("Loaded Linked Motor Sync 1.0.1 for RobotStudio 2025.5.");
             timer.Start();
         }
 
@@ -178,7 +178,7 @@ namespace LinkedMotorSync
             Invariant.require(synchronizer.discovery.binding_count <= Limits.bindings_max,
                 "Report binding count bounded.");
             snapshot.Clear();
-            append_line("Linked Motor Sync 1.0.0 | RobotStudio 2025.5");
+            append_line("Linked Motor Sync 1.0.1 | RobotStudio 2025.5");
             append_line("Updated: " + DateTimeOffset.Now.ToString(
                 "O", CultureInfo.InvariantCulture));
             append_line(synchronizer.enabled ? "Enabled" : "Disabled");

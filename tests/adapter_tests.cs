@@ -52,7 +52,9 @@ internal sealed class AdapterFixture : IDisposable
         Instance master = joint("M1DM2", 7, "");
         Instance follower = joint("M3DM2", 10, master.Name);
         controller.Configuration.MotionControl["JOINT"] = new ConfigurationType
-            { Instances = new Instance[] { master, follower } };
+            { Instances = new Instance[] { joint("XDrive", 8, ""), master,
+                joint("ZDrive", 9, ""), follower } };
+        configure_membership();
         Guid id = Guid.NewGuid();
         reference.Name = "Virtual";
         reference.SystemId = id.ToString();
@@ -76,6 +78,20 @@ internal sealed class AdapterFixture : IDisposable
         result.Attributes["logical_axis"] = axis;
         result.Attributes["follower_to_joint"] = master;
         return result;
+    }
+
+    private void configure_membership()
+    {
+        Instance unit_definition = new Instance { Name = unit.Name };
+        unit_definition.Attributes["use_robot"] = "GantryDefinition";
+        Instance robot = new Instance { Name = "GantryDefinition" };
+        string[] members = { "XDrive", "M1DM2", "ZDrive", "M3DM2", "", "" };
+        for (int index = 0; index < members.Length; index++)
+            robot.Attributes["use_joint_" + index] = members[index];
+        controller.Configuration.MotionControl["MECHANICAL_UNIT"] = new ConfigurationType
+            { Instances = new Instance[] { unit_definition } };
+        controller.Configuration.MotionControl["ROBOT"] = new ConfigurationType
+            { Instances = new Instance[] { robot } };
     }
 
     internal void set_readback(double master, double follower)
@@ -157,6 +173,15 @@ internal static class AdapterTests
             run("SDK notification errors are handled by the dispatcher", notification_error);
             run("Held mouse cancels old verification without another write", held_mouse);
             run("Timed-out task retains its owners until completion", pending_timeout);
+            run("Locked follower resolves and commits without a separate slave mapping", locked_axis);
+            run("Locked mapping uses unit joint order and noncontiguous active joints", locked_order);
+            run("Locked lookup uses arbitrary configured names and logical axes", locked_names);
+            run("Locked lookup rejects inconsistent visible-axis anchors", locked_conflict);
+            run("Locked lookup rejects duplicate robot membership", locked_duplicate);
+            run("Missing membership gives the unresolved joint and logical axis", locked_missing);
+            run("Several locked followers resolve from controller membership", locked_followers);
+            run("Restart releases cached locked-axis membership", locked_restart);
+            run("Controller membership cannot invent a missing station mechanism", locked_unmapped);
             Console.WriteLine("PASS: " + passed + " adapter scenarios (SDK doubles only).");
             return 0;
         }
@@ -462,6 +487,177 @@ internal static class AdapterTests
             value.mechanism.PendingCommit = null;
             value.runtime.tick();
             expect(value.controller.DisposeCount == 1, "Owners released after completion.");
+        }
+    }
+
+    private static void locked_axis()
+    {
+        using (AdapterFixture value = new AdapterFixture())
+        {
+            value.reference.MechanicalUnits.RemoveAt(1);
+            value.health_check();
+            expect(value.runtime.discovery.binding_count == 1, "Locked follower discovered.");
+            expect(value.binding.graph.links[0].follower_index == 3, "Fourth joint resolved.");
+            value.runtime.tick();
+            value.start_commit();
+            value.set_readback(0.8, 0.8);
+            value.runtime.tick();
+            expect(!value.binding.failed && value.binding.validated, "Controller readback verified.");
+            expect(value.mechanism.ControllerWrites == 1, "One controller-updating operation.");
+            expect(value.mechanism.Values[0] == 0.039 && value.mechanism.Values[2] == -1.2,
+                "Unrelated coordinates preserved.");
+        }
+    }
+
+    private static void locked_order()
+    {
+        using (AdapterFixture value = new AdapterFixture())
+        {
+            value.reference.MechanicalUnits.RemoveAt(1);
+            value.reference.MechanicalUnits[0].Indices = new int[] { 2, 0, 5, 3 };
+            value.mechanism.Active = new int[] { 1, 3, 4, 6 };
+            value.mechanism.Values = new double[] { 0.4, 0.039, 0.4, -1.2 };
+            value.mechanism.Lower = new double[] { 0, 0, 0, -1.23 };
+            value.mechanism.Upper = new double[] { 6.95, 3.25, 6.95, 0 };
+            value.health_check();
+            expect(value.runtime.discovery.binding_count == 1, "Noncontiguous mapping discovered.");
+            expect(value.binding.graph.links[0].master_index == 0, "Mapped master index used.");
+            expect(value.binding.graph.links[0].follower_index == 2, "Mapped follower index used.");
+        }
+    }
+
+    private static void locked_names()
+    {
+        using (AdapterFixture value = new AdapterFixture())
+        {
+            value.reference.MechanicalUnits.RemoveAt(1);
+            Instance[] joints = value.controller.Configuration.MotionControl["JOINT"].Instances;
+            joints[0].Attributes["logical_axis"] = 28;
+            joints[1].Name = "LeadDrive";
+            joints[1].Attributes["logical_axis"] = 17;
+            joints[2].Attributes["logical_axis"] = 29;
+            joints[3].Name = "FollowDrive";
+            joints[3].Attributes["logical_axis"] = 23;
+            joints[3].Attributes["follower_to_joint"] = "LeadDrive";
+            value.reference.MechanicalUnits[0].Logical = new int[] { 28, 17, 29, -1 };
+            Instance robot = value.controller.Configuration.MotionControl["ROBOT"].Instances[0];
+            robot.Attributes["use_joint_1"] = "LeadDrive";
+            robot.Attributes["use_joint_3"] = "FollowDrive";
+            value.health_check();
+            expect(value.runtime.discovery.binding_count == 1, "Arbitrary logical axes resolved.");
+            expect(value.binding.master_names[0] == "LeadDrive", "Configured master name used.");
+            expect(value.binding.follower_names[0] == "FollowDrive", "Configured follower used.");
+        }
+    }
+
+    private static void locked_conflict()
+    {
+        using (AdapterFixture value = new AdapterFixture())
+        {
+            value.reference.MechanicalUnits.RemoveAt(1);
+            Instance[] joints = value.controller.Configuration.MotionControl["JOINT"].Instances;
+            joints[0].Attributes["logical_axis"] = 42;
+            value.health_check();
+            expect(value.runtime.discovery.binding_count == 0, "Conflicting order rejected.");
+            expect(value.messages.Exists(x => x.Contains("conflicts with station mapping")),
+                "Conflict diagnosed.");
+            expect(value.mechanism.ControllerWrites == 0, "No controller write.");
+        }
+    }
+
+    private static void locked_duplicate()
+    {
+        using (AdapterFixture value = new AdapterFixture())
+        {
+            value.reference.MechanicalUnits.RemoveAt(1);
+            Instance robot = value.controller.Configuration.MotionControl["ROBOT"].Instances[0];
+            robot.Attributes["use_joint_2"] = "M3DM2";
+            value.health_check();
+            expect(value.runtime.discovery.binding_count == 0, "Duplicate membership rejected.");
+            expect(value.messages.Exists(x => x.Contains("Duplicate robot joint membership")),
+                "Duplicate diagnosed.");
+        }
+    }
+
+    private static void locked_missing()
+    {
+        using (AdapterFixture value = new AdapterFixture())
+        {
+            value.reference.MechanicalUnits.RemoveAt(1);
+            Instance robot = value.controller.Configuration.MotionControl["ROBOT"].Instances[0];
+            robot.Attributes["use_joint_3"] = "";
+            value.health_check();
+            expect(value.runtime.discovery.binding_count == 0, "Missing membership rejected.");
+            expect(value.messages.Exists(x => x.Contains("Logical axis 10 (M3DM2) is not mapped")),
+                "Unresolved logical axis and joint named explicitly.");
+        }
+    }
+
+    private static void locked_followers()
+    {
+        using (AdapterFixture value = new AdapterFixture())
+        {
+            value.reference.MechanicalUnits.RemoveAt(1);
+            value.mechanism.Active = new int[] { 1, 2, 3, 4, 5 };
+            value.mechanism.Types = new JointType[] { JointType.Prismatic, JointType.Prismatic,
+                JointType.Prismatic, JointType.Prismatic, JointType.Prismatic };
+            value.mechanism.Values = new double[] { 0.039, 0.4, -1.2, 0.4, 0.4 };
+            value.mechanism.Lower = new double[] { 0, 0, -1.23, 0, 0 };
+            value.mechanism.Upper = new double[] { 3.25, 6.95, 0, 6.95, 6.95 };
+            value.unit.NumberOfAxes = 5;
+            value.unit.Position.ExtAx.Eax_e = 400;
+            value.reference.MechanicalUnits[0].Logical = new int[] { 8, 7, 9, -1, -1 };
+            value.reference.MechanicalUnits[0].Indices = new int[] { 0, 1, 2, 3, 4 };
+            ConfigurationType table = value.controller.Configuration.MotionControl["JOINT"];
+            Instance extra = new Instance { Name = "SecondFollower" };
+            extra.Attributes["logical_axis"] = 11;
+            extra.Attributes["follower_to_joint"] = "M1DM2";
+            List<Instance> joints = new List<Instance>(table.Instances);
+            joints.Add(extra);
+            table.Instances = joints.ToArray();
+            value.controller.Configuration.MotionControl["ROBOT"].Instances[0]
+                .Attributes["use_joint_4"] = extra.Name;
+            value.health_check();
+            expect(value.binding.graph.count == 2, "Both locked followers discovered.");
+            expect(!value.binding.failed, "Multiple locked slots validate.");
+            value.mechanism.Values[1] = 0.8;
+            value.mechanism.Notify();
+            value.runtime.preview_tick();
+            expect(value.mechanism.Values[3] == 0.8 && value.mechanism.Values[4] == 0.8,
+                "Both followers preview the master.");
+        }
+    }
+
+    private static void locked_restart()
+    {
+        using (AdapterFixture value = new AdapterFixture())
+        {
+            value.reference.MechanicalUnits.RemoveAt(1);
+            value.health_check();
+            Instance original = value.controller.Configuration.MotionControl["ROBOT"].Instances[0];
+            Instance replacement = new Instance { Name = original.Name };
+            foreach (KeyValuePair<string, object> attribute in original.Attributes)
+                replacement.Attributes[attribute.Key] = attribute.Value;
+            replacement.Attributes["use_joint_3"] = "";
+            value.controller.Configuration.MotionControl["ROBOT"].Instances =
+                new Instance[] { replacement };
+            value.controller.StartTime = value.controller.StartTime.AddMinutes(1);
+            value.health_check();
+            expect(value.runtime.discovery.binding_count == 0, "New membership read on restart.");
+            expect(value.messages.Exists(x => x.Contains("Logical axis 10 (M3DM2) is not mapped")),
+                "Cached prior membership not reused.");
+        }
+    }
+
+    private static void locked_unmapped()
+    {
+        using (AdapterFixture value = new AdapterFixture())
+        {
+            value.reference.MechanicalUnits.RemoveAt(1);
+            value.reference.MechanicalUnits[0].Mechanism = null;
+            value.health_check();
+            expect(value.runtime.discovery.binding_count == 0, "No guessed station association.");
+            expect(value.mechanism.ControllerWrites == 0, "Unmapped mechanism cannot be written.");
         }
     }
 }

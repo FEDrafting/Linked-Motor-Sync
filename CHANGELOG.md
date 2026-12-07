@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.1
+
+- Resolve controller-defined locked follower joints when the station has no separate follower
+  mechanical-unit mapping. Discovery reads the live Motion configuration's robot joint membership
+  and validates it against the station's visible axes before selecting the joint.
+- Include the joint name and logical-axis number in unresolved-mapping diagnostics.
+- Keep controller writes on the existing SDK path with independent controller readback.
+
 ## 1.0.0
 
 - Discover linked motor pairs from virtual-controller Motion configuration.

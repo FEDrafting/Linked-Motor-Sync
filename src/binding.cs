@@ -12,6 +12,8 @@ namespace LinkedMotorSync
 {
     internal sealed class ControllerSlot
     {
+        internal readonly ControllerAxes axes = new ControllerAxes();
+        internal ABB.Robotics.Controllers.ConfigurationDomain.Instance[] joint_definitions;
         internal RsIrc5Controller station_controller;
         internal Controller controller;
         internal DateTime start_time;

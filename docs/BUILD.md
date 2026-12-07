@@ -23,9 +23,9 @@ powershell -ExecutionPolicy Bypass -File tools/build.ps1 -RobotStudioBin 'C:\pat
 The build checks style, compiles Release with checked arithmetic and warnings as errors,
 runs the tests, and validates package metadata with RobotStudio's installer parser.
 Generated output is under `artifacts/`; the installable file is
-`Linked-Motor-Sync-1.0.0.rspak`.
-After validation, the installer is also copied to `dist/`. That single package is tracked in
-Git so a GitHub Desktop push includes the download linked from the README.
+`Linked-Motor-Sync-1.0.1.rspak`.
+After validation, the installer is also copied to `dist/`. Installers in that folder are tracked
+in Git so a GitHub Desktop push includes the download linked from the README.
 
 ## Tests without RobotStudio
 
@@ -58,5 +58,5 @@ To create the public source archive after building:
 powershell -ExecutionPolicy Bypass -File tools/export_source.ps1
 ```
 
-Publish that source tree to the repository and attach the `.rspak` to release `v1.0.0`.
+Publish that source tree to the repository and attach the `.rspak` to release `v1.0.1`.
 Run the client checks in [Testing](TESTING.md) before marking the release verified.

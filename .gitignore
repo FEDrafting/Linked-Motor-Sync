@@ -22,6 +22,6 @@ assets/icon_prompt.txt
 assets/icon_prompt_v2.txt
 assets/linked_motors_original.png
 assets/linked_motors_toolbar_v2.png
-# Include the validated installer in GitHub Desktop pushes.
+# Include validated installers in GitHub Desktop pushes.
 dist/*
-!dist/Linked-Motor-Sync-1.0.0.rspak
+!dist/Linked-Motor-Sync-*.rspak

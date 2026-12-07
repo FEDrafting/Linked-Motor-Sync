@@ -21,7 +21,8 @@ $adapter_tests_path = Join-Path $artifacts_path 'adapter_tests.exe'
 $adapter_sources = @('tests/adapter_tests.cs', 'tests/sdk_stubs.cs',
     'src/invariant.cs', 'src/link_graph.cs', 'src/axis_map.cs', 'src/work_signal.cs',
     'src/interaction_gate.cs', 'src/position_trace.cs', 'src/sync_decision.cs',
-    'src/binding.cs', 'src/discovery.cs', 'src/synchronizer.cs', 'src/visual_batch.cs')
+    'src/binding.cs', 'src/controller_axes.cs', 'src/discovery.cs',
+    'src/synchronizer.cs', 'src/visual_batch.cs')
 for ($index = 0; $index -lt $adapter_sources.Count; $index++) {
     $adapter_sources[$index] = Join-Path $workspace_path $adapter_sources[$index]
 }

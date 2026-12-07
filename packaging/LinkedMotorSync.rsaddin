@@ -2,7 +2,7 @@
 <RobotStudioAddIn xmlns="urn:abb-robotics-robotstudio-addin" autoLoad="true">
   <ApplicationId>LinkedMotorSync</ApplicationId>
   <DisplayName>Linked Motor Sync</DisplayName>
-  <DisplayVersion>1.0.0</DisplayVersion>
+  <DisplayVersion>1.0.1</DisplayVersion>
   <Description>Synchronizes linked follower joint positions on station virtual controllers.</Description>
   <AddInType>General</AddInType>
   <Assembly>
