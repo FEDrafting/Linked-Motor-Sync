@@ -1,0 +1,32 @@
+Built-in image_gen generation and edit, transparent_background=true.
+
+Generation prompt:
+Create a very simple professional Windows ribbon toolbar icon for Linked Motor Sync: ONE
+single electric motor combined with TWO interlocking chain links. Square composition,
+genuinely transparent background, no text. The one motor is a bold dark charcoal silhouette
+in the upper-left and center: simple rectangular motor body, one short shaft protruding on
+the left, one solid mounting foot, at most two thick white negative-space cooling slots.
+No screws, wires, bolts, fine linework or other small detail. A chunky bright solid red
+chain-link symbol consisting of two thick interlocked rounded oblong loops sits prominently
+at the lower-right, slightly overlapping the motor body. Make the chain opening large and
+clear. The motor and chain together form a nearly square unified silhouette filling 90–94%
+of both canvas dimensions with only 3–5% transparent padding. MOTOR plus CHAIN LINK, not gears,
+no second motor. Flat solid fills only, no gradients, no lighting, no shading, no glow,
+no shadow, no surrounding tile, no background. Optimized for immediate readability at 32x32
+and 16x16 pixels. Big simple shapes, high contrast on a light gray desktop toolbar.
+Production icon, not a logo presentation. Square canvas.
+
+Edit prompt:
+Edit this exact toolbar icon. Preserve the single dark charcoal electric motor silhouette,
+its position and proportions, the square canvas and transparent background, and the size
+and diagonal arrangement of the two chain links. Make ONLY the chain-link treatment clearer:
+keep the upper-right link bright red, recolor the lower-left link a distinctly darker deep
+red/burgundy. At their crossover, use crisp occlusion boundaries showing an actual interlock:
+one portion passes in front while the opposite portion passes behind, so the lower-left link
+visibly threads through the upper-right link rather than merging into it. Keep the two link
+holes clean and transparent with no speckles or stray red pixels. Simple bold flat fills,
+no new fine detail, no text, no glow, no drop shadow, no tile. Maintain a near-square full-size
+silhouette with minimal transparent padding, optimized to remain legible at 32x32 pixels.
+Preserve true alpha transparency.
+
+Approved asset: linked_motors_toolbar_v3.png.

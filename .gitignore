@@ -1,0 +1,24 @@
+artifacts/
+obj/
+bin/
+*.user
+*.suo
+internal/
+.vs/
+.codex/
+.agents/
+.aws/
+.env
+.env.*
+*.rspak
+*.dll
+*.exe
+*.pdb
+*.zip
+status.txt
+position_trace.txt
+# Earlier icon experiments are kept locally, outside the public source package.
+assets/icon_prompt.txt
+assets/icon_prompt_v2.txt
+assets/linked_motors_original.png
+assets/linked_motors_toolbar_v2.png

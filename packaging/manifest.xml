@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<DistributionPackage>
+  <Title>Linked Motor Sync</Title>
+  <DisplayVersion>1.0.0</DisplayVersion>
+  <Creator>Drafting Forge</Creator>
+  <Description>Linked motor position synchronization for RobotStudio 2025.5 virtual controllers.</Description>
+  <SideBySide>false</SideBySide>
+  <Tags><Tag>RobotStudio-AddIn</Tag></Tags>
+</DistributionPackage>
