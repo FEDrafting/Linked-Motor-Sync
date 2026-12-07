@@ -9,7 +9,9 @@ the virtual controller and checks its position readback.
 
 ## Install
 
-1. Download `DraftingForge.LinkedMotorSync-1.0.0.rspak` from the repository's **Releases** page.
+When upgrading, uninstall the previous Linked Motor Sync package and restart RobotStudio first.
+
+1. Download [Linked-Motor-Sync-1.0.0.rspak][installer].
 2. In RobotStudio, choose **Add-Ins → Install** and select the package.
 3. Restart RobotStudio, then open your station.
 4. On the **Add-Ins** tab, select **Linked Motor Sync** to open its control/status panel.
@@ -34,3 +36,5 @@ For development, see [Build instructions](docs/BUILD.md), [Testing](docs/TESTING
 [Release notes](CHANGELOG.md).
 
 [MIT license](LICENSE).
+
+[installer]: dist/Linked-Motor-Sync-1.0.0.rspak?raw=true

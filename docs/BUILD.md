@@ -23,7 +23,9 @@ powershell -ExecutionPolicy Bypass -File tools/build.ps1 -RobotStudioBin 'C:\pat
 The build checks style, compiles Release with checked arithmetic and warnings as errors,
 runs the tests, and validates package metadata with RobotStudio's installer parser.
 Generated output is under `artifacts/`; the installable file is
-`DraftingForge.LinkedMotorSync-1.0.0.rspak`.
+`Linked-Motor-Sync-1.0.0.rspak`.
+After validation, the installer is also copied to `dist/`. That single package is tracked in
+Git so a GitHub Desktop push includes the download linked from the README.
 
 ## Tests without RobotStudio
 

@@ -4,7 +4,7 @@ param(
 $ErrorActionPreference = 'Stop'
 $workspace_path = Split-Path -Parent $PSScriptRoot
 $artifacts_path = Join-Path $workspace_path 'artifacts'
-$package_root = 'DraftingForge.LinkedMotorSync-1.0.0'
+$package_root = 'Linked-Motor-Sync-1.0.0'
 $package_path = Join-Path $artifacts_path ($package_root + '.rspak')
 $compiler_path = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
 $validator_path = Join-Path $artifacts_path 'validate_package.exe'
@@ -47,4 +47,7 @@ if ($LASTEXITCODE -ne 0) { throw 'Package validator build failed.' }
 & $validator_path $package_path $RobotStudioBin | Tee-Object `
     -FilePath (Join-Path $artifacts_path 'package_validation.txt')
 if ($LASTEXITCODE -ne 0) { throw 'RobotStudio package parser rejected the package.' }
+$download_path = Join-Path $workspace_path 'dist'
+New-Item -ItemType Directory -Path $download_path -Force | Out-Null
+Copy-Item -LiteralPath $package_path -Destination (Join-Path $download_path ($package_root + '.rspak'))
 Get-FileHash -LiteralPath $package_path -Algorithm SHA256 | Format-List

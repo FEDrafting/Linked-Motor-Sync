@@ -11,6 +11,7 @@ $source_paths = @('README.md', 'CHANGELOG.md', 'LinkedMotorSync.csproj', '.edito
     '.gitattributes', '.gitignore', 'assets/linked_motors_toolbar_v3.png',
     'assets/linked_motors_16.png', 'assets/linked_motors_32.png', 'assets/LinkedMotorSync.ico',
     'assets/icon_prompt_v3.txt')
+$source_paths += "dist/Linked-Motor-Sync-$release_version.rspak"
 if (Test-Path -LiteralPath (Join-Path $workspace_path 'LICENSE')) { $source_paths += 'LICENSE' }
 $source_roots = @('src', 'tests', 'tools', 'docs', 'packaging', '.github')
 foreach ($source_root in $source_roots) {

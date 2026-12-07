@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <RobotStudioAddIn xmlns="urn:abb-robotics-robotstudio-addin" autoLoad="true">
-  <ApplicationId>DraftingForge.LinkedMotorSync</ApplicationId>
+  <ApplicationId>LinkedMotorSync</ApplicationId>
   <DisplayName>Linked Motor Sync</DisplayName>
   <DisplayVersion>1.0.0</DisplayVersion>
   <Description>Synchronizes linked follower joint positions on station virtual controllers.</Description>
